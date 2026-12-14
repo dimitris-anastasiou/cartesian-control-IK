@@ -25,7 +25,7 @@ For use without a ROS 2 install prefix, see [Standalone Usage](docs/standalone/s
 
 ## Table of Contents
 
-- [Original ROS 2 Demonstrations](#original-ros-2-demonstrations)
+- [ROS 2 Demonstrations](#ros-2-demonstrations)
 - [Installation & Setup](#installation--setup)
   - [Dependencies](#dependencies)
   - [Building the Package](#building-the-package)
@@ -38,13 +38,13 @@ For use without a ROS 2 install prefix, see [Standalone Usage](docs/standalone/s
 
 
 
-## Original ROS 2 Demonstrations
+## ROS 2 Demonstrations
 
 | UR5 Robot | Franka Robot |
 |---|---|
 | [![YouTube Video 1](https://img.youtube.com/vi/pFHAs-Gojnc/0.jpg)](https://www.youtube.com/watch?v=pFHAs-Gojnc) | [![YouTube Video 2](https://img.youtube.com/vi/uELyix2vK3o/0.jpg)](https://www.youtube.com/watch?v=uELyix2vK3o) |
 
-These videos show the [original implementation](https://github.com/dimitris-anastasiou/cartesian-control-IK/tree/9fb423f) in an external simulation environment. The simulator is outside this package.
+These videos illustrate Cartesian control and inverse kinematics on simulated robot arms in ROS 2.
 
 
 ---
