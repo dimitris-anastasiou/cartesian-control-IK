@@ -75,7 +75,7 @@ Inspect `--setup-show` for fixture setup and `-ra` for skips. An empty selection
 
 ## Coverage
 
-In the same Bash shell, start from the workspace root. The temporary Python startup hook enables coverage in pytest and its launched ROS processes. The source filter selects the installed numerical modules, `node.py`. It excludes test code, generated bindings, launch files and dependencies.
+In the same Bash shell, start from the workspace root. The temporary Python startup hook enables coverage in pytest and its launched ROS processes. The source filter selects the installed numerical modules and `node.py`. It excludes test code, generated bindings, launch files and dependencies.
 
 ```bash
 coverage_dir="$(mktemp -d)"

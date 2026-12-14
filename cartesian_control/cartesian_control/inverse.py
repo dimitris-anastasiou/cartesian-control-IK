@@ -7,7 +7,9 @@ from .kinematics import Kinematics, pose_error
 from .robot_model import Array
 
 
-def inverse(chain: Kinematics, seed: Array, target: Array, iterations: int = 150, solver: str = 'least_squares') -> Array | None:
+def inverse(
+    chain: Kinematics, seed: Array, target: Array, iterations: int = 150, solver: str = 'least_squares',
+) -> Array | None:
     """
     Find a local bounded IK solution from the current configuration.
 

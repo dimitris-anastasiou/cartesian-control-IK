@@ -41,8 +41,6 @@ def test_invalid_model(model_xml: str) -> None:
     Args:
         model_xml: Branched test robot description.
     """
-    # Mutate one field of the selected chain per case.
-
     # Reject invalid links, joint definitions and limits.
     for before, after in [
         ('other', 'tool0'), ('0 0 2', '0 0'), ('0 0 2', '0 0 0'),
