@@ -65,5 +65,6 @@ Expect one joint named `slide`, a rate near 0.25 m/s and a position near 0.25 m.
 
 
 > ## IMPORTANT NOTES
+> Use `chain.inverse(seed, target, solver="pinv")` for iterative pseudoinverse IK. Both solvers return `None` on excessive residuals.
 >
 > Outputs are one-shot references. A downstream controller must enforce command expiry, joint limits and collision constraints.

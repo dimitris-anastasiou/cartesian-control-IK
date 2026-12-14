@@ -41,7 +41,9 @@ The unit-gain rate is $J^T(JJ^T + λ^2 I)^{-1}e$, computed with a linear solve. 
 
 ## Inverse kinematics
 
-SciPy bounded least squares minimizes the stacked residual from the current posture. A solution must reach 0.1 mm translation and 0.001 rad rotation tolerances. The evaluation budget bounds the local search. Failure does not prove that a goal is globally unreachable.
+`core.Chain` combines joint parsing in `robot_model.py`, transforms and Jacobians in `kinematics.py`, velocity control in `control.py` and local solvers in `inverse.py`. The `pinv` option uses the original Jacobian pseudoinverse update, clipped to joint bounds. Both methods start at measured feedback and stop within a fixed budget.
+
+By default, SciPy bounded least squares minimizes the stacked residual from the current posture. A solution must reach 0.1 mm translation and 0.001 rad rotation tolerances. The evaluation budget bounds the local search. Failure does not prove that a goal is globally unreachable.
 
 
 ---

@@ -6,6 +6,7 @@
     tip_link: tool0
     damping: 0.03
     max_speed: 0.5
+    solver: least_squares
     iterations: 150
     secondary: false
     first_joint_target: 0.0

@@ -63,6 +63,8 @@ source /opt/ros/jazzy/setup.bash
 mkdir -p ~/cartesian_control_ws/src
 cd ~/cartesian_control_ws
 git clone https://github.com/dimitris-anastasiou/cartesian-control-IK.git src/cartesian-control-IK
+# To review an open dev branch, uncomment the next line before building.
+# git -C src/cartesian-control-IK switch --track origin/dev
 ```
 
 From the workspace root, run `sudo rosdep init` once if needed. Install package dependencies.

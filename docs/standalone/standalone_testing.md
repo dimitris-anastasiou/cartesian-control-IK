@@ -37,14 +37,17 @@ python -m pip install ./cartesian_control pytest coverage
 In the same environment, run the suite, select the geometry test or list the cases.
 
 ```bash
-python -m pytest cartesian_control/test/test_core.py
-python -m pytest cartesian_control/test/test_core.py -k geometry
-python -m pytest cartesian_control/test/test_core.py --collect-only
+python -m pytest cartesian_control/test/unit
+python -m pytest cartesian_control/test/unit -k geometry
+python -m pytest cartesian_control/test/unit --collect-only
 ```
+
+Inspect `--setup-show` for fixture setup and `-ra` for skips. An empty selection fails collection. The standalone suite runs only unit tests. Add `-ra --setup-show` to the run to inspect fixtures.
 
 | Test file | Checks |
 | --- | --- |
-| `test_core.py` | URDF branch selection, finite-difference Jacobians, task-space bounds, secondary motion and IK residuals |
+| `unit/test_geometry.py` | Branch selection, model rejection and Jacobians |
+| `unit/test_control.py` | Inverse solutions, velocity limits and secondary motion |
 
 
 ---
@@ -53,10 +56,10 @@ python -m pytest cartesian_control/test/test_core.py --collect-only
 
 ## Coverage
 
-From the same shell, measure statements and branches in the installed `core.py` module. The filter excludes the ROS adapter, tests and generated files.
+From the same shell, measure statements and branches in the installed numerical modules listed in the filter. The filter excludes the ROS adapter, tests and generated files.
 
 ```bash
-coverage run --branch --include="*/cartesian_control/core.py" -m pytest cartesian_control/test/test_core.py
+coverage run --branch --include="*/cartesian_control/core.py,*/cartesian_control/robot_model.py,*/cartesian_control/kinematics.py,*/cartesian_control/control.py,*/cartesian_control/inverse.py" -m pytest cartesian_control/test/unit
 coverage report -m
 coverage html
 python -m webbrowser "file://$PWD/htmlcov/index.html"

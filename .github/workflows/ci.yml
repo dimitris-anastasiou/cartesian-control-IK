@@ -10,6 +10,36 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Verify documentation and test registration
+        run: |
+          python - <<'PYTHON'
+          import ast
+          import subprocess
+          from pathlib import Path
+
+          guide = Path('docs/testing.md').read_text()
+          for filename in subprocess.check_output(['git', 'ls-files', '*.py'], text=True).splitlines():
+              path = Path(filename)
+              lines = path.read_text().splitlines()
+              tree = ast.parse(path.read_text())
+              assert ast.get_docstring(tree), path
+              if path.name.startswith('test_'):
+                  level = path.parent.name
+                  assert level in ('unit', 'integration'), path
+                  assert f'pytestmark = pytest.mark.{level}' in lines, path
+                  assert f'{level}/{path.name}' in guide, path
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.For, ast.While)):
+                      assert lines[node.lineno - 2].strip().startswith('#'), (path, node.lineno)
+                  if isinstance(node, ast.FunctionDef):
+                      doc = ast.get_docstring(node)
+                      assert doc and lines[node.body[0].lineno - 1].strip() == '"""', (path, node.name)
+                      assert lines[node.body[0].end_lineno].strip().startswith('#'), (path, node.name)
+                      for arg in node.args.args + node.args.kwonlyargs:
+                          assert arg.arg in ('self', 'cls') or arg.arg + ':' in doc, (path, node.name)
+                      if node.returns and ast.unparse(node.returns) != 'None':
+                          assert 'Returns:' in doc, (path, node.name)
+          PYTHON
       - run: python -m pip install ./cartesian_control pytest coverage ruff==0.6.9 ruamel.yaml==0.19.1
       - name: Check Python, YAML and XML
         run: |
@@ -26,7 +56,7 @@ jobs:
                   list(YAML(typ='safe').load_all(path.read_text()))
           PYTHON
       - run: |
-          coverage run --branch --include="*/cartesian_control/core.py" -m pytest cartesian_control/test/test_core.py
+          coverage run --branch --include="*/cartesian_control/core.py,*/cartesian_control/robot_model.py,*/cartesian_control/kinematics.py,*/cartesian_control/control.py,*/cartesian_control/inverse.py" -m pytest cartesian_control/test/unit -m unit
           coverage report -m --fail-under=95
   ros:
     runs-on: ubuntu-latest
@@ -43,9 +73,10 @@ jobs:
           colcon build --packages-up-to cartesian_control
           source install/setup.bash
           ros2 launch cartesian_control cartesian_control.launch.py --show-args
+          python3 -m pytest --collect-only -q cartesian_control/test
           colcon test --packages-select cartesian_control --event-handlers console_direct+
           colcon test-result --verbose
-          colcon test --packages-select cartesian_control --event-handlers console_direct+ --pytest-args ' -k' test_graph
+          colcon test --packages-select cartesian_control --event-handlers console_direct+ --pytest-args ' -m' integration
           colcon test-result --verbose
       - name: Measure the installed modules across ROS processes
         run: |
@@ -59,11 +90,15 @@ jobs:
           branch = true
           include =
               */cartesian_control/core.py
+              */cartesian_control/robot_model.py
+              */cartesian_control/kinematics.py
+              */cartesian_control/control.py
+              */cartesian_control/inverse.py
               */cartesian_control/node.py
           CONFIG
           echo 'import coverage; coverage.process_startup()' > "$coverage_dir/sitecustomize.py"
           COVERAGE_PROCESS_START="$coverage_dir/ros.ini" PYTHONPATH="$coverage_dir:$PYTHONPATH" \
-              python3 -m pytest -v cartesian_control/test
+              python3 -m pytest -v -ra --setup-show cartesian_control/test
           python3 -m coverage combine "$coverage_dir"
           python3 -m coverage report -m
           python3 -m coverage xml
@@ -71,7 +106,7 @@ jobs:
           from xml.etree import ElementTree
 
           report = ElementTree.parse('coverage.xml')
-          for module in ('core.py', 'node.py'):
+          for module in ('core.py', 'robot_model.py', 'kinematics.py', 'control.py', 'inverse.py', 'node.py'):
               entries = [entry for entry in report.iter('class') if entry.get('filename').endswith(module)]
               assert entries and all(float(entry.get('line-rate')) > 0 for entry in entries), module
           PYTHON

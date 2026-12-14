@@ -44,6 +44,9 @@ class Controller(Node):
         self.timeout = parameter('state_timeout', 1.0).value
         self.damping = parameter('damping', 0.03).value
         self.speed = parameter('max_speed', 0.5).value
+        self.solver = parameter('solver', 'least_squares').value
+        if self.solver not in ('pinv', 'least_squares'):
+            raise ValueError('Unknown IK solver')
         self.iterations = parameter('iterations', 150).value
 
         # Activate the optional posture objective only when requested.
@@ -159,7 +162,7 @@ class Controller(Node):
         # Seed the local search from measured positions.
         try:
             positions, target = self._inputs(message)
-            solution = self.chain.inverse(positions, target, self.iterations)
+            solution = self.chain.inverse(positions, target, self.iterations, self.solver)
         except ValueError as error:
             self.get_logger().warning(str(error))
             return

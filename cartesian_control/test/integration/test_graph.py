@@ -1,5 +1,6 @@
-"""Check the installed launch file and both command channels on a real ROS graph."""
+"""Check external URDF, remapped feedback and command outputs."""
 
+import pytest
 import signal
 import subprocess
 import time
@@ -11,9 +12,8 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
 
-# ----------------------------------------------------------------------------------------------
-# Installed node integration
-# ----------------------------------------------------------------------------------------------
+pytestmark = pytest.mark.integration
+
 
 def test_graph(tmp_path: Path) -> None:
     """

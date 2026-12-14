@@ -78,7 +78,8 @@ Edit [the YAML](../cartesian_control/config/cartesian_control.yaml) before start
 | `rd_file`, `robot_description` | Empty | Absolute URDF path or expanded XML string, with XML taking precedence |
 | `damping` | 0.03 | Positive regularization |
 | `max_speed` | 0.5 | Additional speed bound in rad/s or m/s |
-| `iterations` | 150 | Maximum IK function evaluations |
+| `solver` | `least_squares` | Select `pinv` for iterative pseudoinverse IK |
+| `iterations` | 150 | Maximum solver iterations or function evaluations |
 | `secondary`, `first_joint_target` | false, 0.0 | Enable projected posture preference and specify the first coordinate target |
 
 
