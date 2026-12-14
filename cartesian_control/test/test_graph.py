@@ -11,6 +11,10 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
 
+# ----------------------------------------------------------------------------------------------
+# Installed node integration
+# ----------------------------------------------------------------------------------------------
+
 def test_graph(tmp_path: Path) -> None:
     """
     Load an external URDF and verify velocity and position references.
@@ -52,6 +56,8 @@ def test_graph(tmp_path: Path) -> None:
         goal.pose.orientation.w = 1.0
         goal.pose.position.x = 0.25
         deadline = time.monotonic() + 25
+
+        # Repeat volatile inputs until discovery completes and the expected outputs arrive.
         while not positions or not rates:
             assert process.poll() is None and time.monotonic() < deadline
             feedback.publish(JointState(name=['slide'], position=[0.0]))
@@ -64,6 +70,7 @@ def test_graph(tmp_path: Path) -> None:
         assert 0.0 < rates[0].velocity[0] <= 0.25
         assert abs(positions[0].position[0] - 0.25) < 1e-4
     finally:
+        # Release the ROS context and stop the launched process group.
         probe.destroy_node()
         rclpy.shutdown()
         if process.poll() is None:

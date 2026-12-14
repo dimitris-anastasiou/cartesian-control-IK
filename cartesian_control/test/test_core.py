@@ -54,6 +54,8 @@ def test_invalid_model() -> None:
     Reject ambiguous branches, malformed axes, unsupported joints and invalid limits.
     """
     # Mutate one field of the selected chain per case.
+
+    # Reject invalid links, joint definitions and limits.
     for before, after in [
         ('other', 'tool0'), ('0 0 2', '0 0'), ('0 0 2', '0 0 0'),
         ('revolute', 'floating'), ('lower="-2"', 'lower="4"'), ('velocity="0.3"', 'velocity="0"'),
@@ -98,6 +100,8 @@ def test_solver() -> None:
         chain.velocity(seed, target, damping=0)
     with pytest.raises(ValueError):
         chain.velocity(seed, target, first_joint_target=np.nan)
+
+    # Reject a malformed homogeneous matrix and a reflection.
     for invalid in (np.zeros((3, 3)), np.diag([-1., 1., 1., 1.])):
         with pytest.raises(ValueError):
             chain.velocity(seed, invalid)
