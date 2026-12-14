@@ -1,0 +1,11 @@
+/**:
+  ros__parameters:
+    state_timeout: 1.0
+    rd_file: ""
+    base_link: base_link
+    tip_link: tool0
+    damping: 0.03
+    max_speed: 0.5
+    iterations: 150
+    secondary: false
+    first_joint_target: 0.0
